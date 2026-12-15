@@ -2,10 +2,14 @@ module Missive
   module Suppressible
     extend ActiveSupport::Concern
 
+    REASONS = %i[hard_bounce spam_complaint manual_suppression].freeze
+
     included do
       time_for_a_boolean :suppressed
 
-      enum :suppression_reason, %i[hard_bounce spam_complaint manual_suppression]
+      # A model can add reasons by defining SUPPRESSION_REASONS before
+      # including this concern: an enum can't be redefined afterwards
+      enum :suppression_reason, const_defined?(:SUPPRESSION_REASONS, false) ? self::SUPPRESSION_REASONS : REASONS
 
       scope :suppressed, -> { where.not(suppressed_at: nil) }
       scope :not_suppressed, -> { where(suppressed_at: nil) }

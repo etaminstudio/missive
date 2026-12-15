@@ -1,0 +1,6 @@
+class AddNamesToMissiveSubscribers < <%= migration_class_name %>
+  def change
+    add_column :missive_subscribers, :first_name, :string
+    add_column :missive_subscribers, :last_name, :string
+  end
+end

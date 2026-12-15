@@ -22,6 +22,10 @@ Unique index on `[subscriber_id, list_id]`.
 - `belongs_to :subscriber`
 - `belongs_to :list, counter_cache: :subscriptions_count`
 
+## Unsubscribe token
+
+`subscription.generate_token_for(:unsubscribe)` returns a token for the subscription's unsubscribe link, and `Missive::Subscription.find_by_token_for(:unsubscribe, token)` finds the subscription back. The token never expires, so that the link still works from an old email.
+
 ## Validations
 
 - `list` uniqueness per subscriber ("should be subscribed once per subscriber")

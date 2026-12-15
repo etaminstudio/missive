@@ -51,5 +51,14 @@ module Missive
         sender.destroy!
       end
     end
+
+    test "normalizes both emails" do
+      sender = missive_senders(:david)
+
+      sender.update!(email: "  Sender@Example.COM ", reply_to_email: " Reply@Example.COM ")
+
+      assert_equal "sender@example.com", sender.reload.email
+      assert_equal "reply@example.com", sender.reply_to_email
+    end
   end
 end

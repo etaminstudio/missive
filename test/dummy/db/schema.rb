@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_13_205354) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_15_235114) do
   create_table "missive_dispatches", force: :cascade do |t|
     t.integer "subscriber_id", null: false
     t.integer "message_id", null: false
@@ -40,6 +40,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_13_205354) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "sender_id", null: false
+    t.string "description"
+    t.integer "visibility", default: 1, null: false
+    t.boolean "default_list", default: false, null: false
+    t.boolean "preview_list", default: false, null: false
+    t.index ["default_list"], name: "index_missive_lists_on_default_list", unique: true, where: "default_list = true"
+    t.index ["name"], name: "index_missive_lists_on_name", unique: true
+    t.index ["preview_list"], name: "index_missive_lists_on_preview_list", unique: true, where: "preview_list = true"
     t.index ["sender_id"], name: "index_missive_lists_on_sender_id"
   end
 
@@ -74,6 +81,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_13_205354) do
     t.integer "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.index "lower(email)", name: "index_missive_subscribers_on_lower_email", unique: true
     t.index ["user_id"], name: "index_missive_subscribers_on_user_id"
   end
 

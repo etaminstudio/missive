@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+- Add migrations to the installer: run `bin/rails generate missive:install --skip` after upgrading
+- Lists: `description` and `full_name`, `visibility` (public or private), default and preview lists, unique names, `ordered`
+- Subscribers: normalized and unique emails, Postmark's email format (`Missive::EmailFormat`) and the `invalid_email` suppression reason, `first_name` and `last_name`, `ordered`
+- Senders: normalized emails
+- Subscriptions: `generates_token_for :unsubscribe`
+- Webhooks: ignore events about sends to the preview list
+
 - Add `Missive.configure`, with the `postmark_api_token` and `webhooks_secret` settings, and `Missive.stamp_client`
 - Webhooks: refuse every request when no secret is configured
 - Webhooks: respond 200 to events about unknown records, so that Postmark stops retrying them

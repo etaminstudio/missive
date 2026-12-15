@@ -89,6 +89,25 @@ module Missive
       assert_nil @dispatch.opened_at
     end
 
+    # Test sends must not count in the stats, but their ID is recorded, so
+    # that their next events don't fall back to another dispatch
+    test "ignore open payload of a test send, but record its message ID" do
+      @dispatch.list.update!(preview_list: true)
+      @dispatch.update!(postmark_message_id: nil, sent_at: Time.utc(2025, 9, 14, 16))
+      @payload = {
+        "RecordType" => "Open",
+        "MessageID" => "00000000-0000-0000-0000-000000000099",
+        "Recipient" => @dispatch.subscriber.email,
+        "ReceivedAt" => "2025-09-14T16:30:00.0000000Z"
+      }
+
+      action
+      assert_equal 200, status
+      @dispatch.reload
+      assert_equal "00000000-0000-0000-0000-000000000099", @dispatch.postmark_message_id
+      assert_nil @dispatch.opened_at
+    end
+
     # Postmark retries any other answer, and its test payloads reference
     # unknown records
     test "receive nonexistent recipient" do

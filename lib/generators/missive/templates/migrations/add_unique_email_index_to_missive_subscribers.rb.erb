@@ -1,0 +1,5 @@
+class AddUniqueEmailIndexToMissiveSubscribers < <%= migration_class_name %>
+  def change
+    add_index :missive_subscribers, "lower(email)", unique: true, name: "index_missive_subscribers_on_lower_email"
+  end
+end

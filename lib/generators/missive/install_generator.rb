@@ -15,8 +15,19 @@ module Missive
         ::ActiveRecord::Generators::Base.next_migration_number(dirname)
       end
 
+      # In order: run the generator again after upgrading the gem, with
+      # --skip, to get only the migrations an app doesn't have yet
+      MIGRATIONS = %w[
+        install_missive
+        add_settings_to_missive_lists
+        add_names_to_missive_subscribers
+        add_unique_email_index_to_missive_subscribers
+      ].freeze
+
       def copy_missive_migrations
-        migration_template "migrations/install_missive.rb.erb", "db/migrate/install_missive.rb"
+        MIGRATIONS.each do |name|
+          migration_template "migrations/#{name}.rb.erb", "db/migrate/#{name}.rb"
+        end
       end
 
       private

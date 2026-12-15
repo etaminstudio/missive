@@ -6,10 +6,12 @@ A person who has opted in to receiving emails or has been added manually, option
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `email` | string | required |
+| `email` | string | required, unique whatever its case |
+| `first_name` | string | |
+| `last_name` | string | |
 | `user_id` | bigint | host app `User`, optional |
 | `suppressed_at` | timestamp | see [Suppressible](/reference/concerns/suppressible) |
-| `suppression_reason` | integer | enum, see [Suppressible](/reference/concerns/suppressible) |
+| `suppression_reason` | integer | enum, see [Suppressible](/reference/concerns/suppressible), plus `invalid_email` |
 
 ## Included concerns
 
@@ -24,7 +26,12 @@ A person who has opted in to receiving emails or has been added manually, option
 
 ## Validations
 
-- `email` presence
+- `email` presence and uniqueness. Emails are stripped and downcased on every write and query, and a unique index on `lower(email)` backs the validation.
+- `email` format, when the email is written: Postmark refuses some addresses, and one refused address fails a whole bulk request. `Missive::EmailFormat.valid?(email)` applies Postmark's rules, and also requires a dot in the domain. An existing invalid address can still be updated, e.g. suppressed with the `invalid_email` reason.
+
+## Scopes
+
+- `ordered`: newest first, ties broken by id, for a stable pagination
 
 ## Creating from a User
 
