@@ -57,7 +57,7 @@ module Missive
     # Bulk sends return no message ID per recipient: the first event about a
     # dispatch finds it through its subscriber, and records the ID
     test "receive open payload for a dispatch without message ID" do
-      @dispatch.update!(postmark_message_id: nil)
+      @dispatch.update!(postmark_message_id: nil, sent_at: Time.utc(2025, 9, 14, 16))
       @payload = {
         "RecordType" => "Open",
         "MessageID" => "00000000-0000-0000-0000-000000000099",
@@ -70,6 +70,23 @@ module Missive
       @dispatch.reload
       assert_equal "00000000-0000-0000-0000-000000000099", @dispatch.postmark_message_id
       assert_equal Time.utc(2025, 9, 14, 16, 30), @dispatch.opened_at
+    end
+
+    test "receive open payload from another message stream" do
+      @dispatch.update!(postmark_message_id: nil, sent_at: Time.utc(2025, 9, 14, 16))
+      @payload = {
+        "RecordType" => "Open",
+        "MessageID" => "00000000-0000-0000-0000-000000000099",
+        "MessageStream" => "outbound",
+        "Recipient" => @dispatch.subscriber.email,
+        "ReceivedAt" => "2025-09-14T16:30:00.0000000Z"
+      }
+
+      action
+      assert_equal 200, status
+      @dispatch.reload
+      assert_nil @dispatch.postmark_message_id
+      assert_nil @dispatch.opened_at
     end
 
     # Postmark retries any other answer, and its test payloads reference

@@ -55,9 +55,12 @@ module Missive
     # dispatch finds it as the subscriber's latest dispatch without one, and
     # records the ID for the next events
     def set_dispatch
-      @dispatch = Dispatch.includes(:subscriber, :list).find_by(postmark_message_id: @payload["MessageID"]) ||
+      message_id = @payload["MessageID"].presence
+      return @dispatch = nil if message_id.nil?
+
+      @dispatch = Dispatch.includes(:subscriber, :list).find_by(postmark_message_id: message_id) ||
         dispatch_without_message_id
-      @dispatch&.update!(postmark_message_id: @payload["MessageID"]) if @dispatch&.postmark_message_id.nil?
+      @dispatch&.update!(postmark_message_id: message_id) if @dispatch&.postmark_message_id.nil?
       @dispatch
     end
 
@@ -68,7 +71,12 @@ module Missive
     def dispatch_without_message_id
       return if @subscriber.nil?
 
-      @subscriber.dispatches.includes(:subscriber, :list).where(postmark_message_id: nil).order(:sent_at).last
+      # An unsent dispatch can't be the one, nor one from another stream
+      # (e.g. a transactional email)
+      dispatches = @subscriber.dispatches.includes(:subscriber, :list)
+        .where(postmark_message_id: nil).where.not(sent_at: nil)
+      dispatches = dispatches.where(postmark_message_stream_id: @payload["MessageStream"]) if @payload["MessageStream"].present?
+      dispatches.order(sent_at: :desc, id: :desc).first
     end
 
     def set_subscriber!

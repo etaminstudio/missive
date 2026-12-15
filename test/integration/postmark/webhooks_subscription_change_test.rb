@@ -149,6 +149,37 @@ module Missive
       end
     end
 
+    test "receive payload without message ID" do
+      other_dispatch = missive_dispatches(:jane_first_newsletter)
+      other_dispatch.update!(postmark_message_id: nil)
+      @dispatch.update!(postmark_message_id: nil, sent_at: Time.utc(2025, 9, 14, 16))
+      @payload = {
+        "RecordType" => "SubscriptionChange",
+        "MessageID" => nil,
+        "Recipient" => @subscriber.email,
+        "SuppressSending" => false
+      }
+
+      action
+      assert_equal 200, status
+      assert other_dispatch.reload.suppressed?
+      assert_nil @dispatch.reload.postmark_message_id
+    end
+
+    test "receive payload with an empty message ID" do
+      @dispatch.update!(postmark_message_id: nil, sent_at: Time.utc(2025, 9, 14, 16))
+      @payload = {
+        "RecordType" => "SubscriptionChange",
+        "MessageID" => "",
+        "Recipient" => @subscriber.email,
+        "SuppressSending" => false
+      }
+
+      action
+      assert_equal 200, status
+      assert_nil @dispatch.reload.postmark_message_id
+    end
+
     test "receive nonexistent recipient" do
       @payload = {
         "RecordType" => "SubscriptionChange",

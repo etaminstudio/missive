@@ -26,7 +26,7 @@ Every request must have an `X-Postmark-Secret` header equal to the configured [w
 Records are matched as follows:
 
 - the [subscriber](/reference/models/subscriber) by `Recipient` (email)
-- the [dispatch](/reference/models/dispatch) by `MessageID` (`postmark_message_id`). Bulk sends return no message ID per recipient, so a dispatch without one is found as the subscriber's latest dispatch without a message ID, which then gets the event's `MessageID`
+- the [dispatch](/reference/models/dispatch) by `MessageID` (`postmark_message_id`). Bulk sends return no message ID per recipient, so a dispatch without one is found as the subscriber's latest sent dispatch without a message ID, in the payload's `MessageStream`. That dispatch then gets the event's `MessageID`. A payload without a `MessageID` matches no dispatch
 - the [subscription](/reference/models/subscription) by the dispatch's list and the subscriber
 
 For `Delivery` and `Open`, the subscriber and the dispatch must exist, and the dispatch must belong to that subscriber. For `SubscriptionChange`, only the subscriber is required.
