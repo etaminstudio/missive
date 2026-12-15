@@ -19,7 +19,7 @@ Message content and sending to the list's subscribers are not implemented yet. O
 In the meantime, the low-level [Stamp API client](/reference/postmark/stamp) can already send emails through Postmark's [Bulk Email API](https://postmarkapp.com/developer/api/bulk-email):
 
 ```rb
-client = Missive::Stamp::ApiClient.new(Rails.application.credentials.postmark_api_token)
+client = Missive.stamp_client
 
 client.deliver_in_bulk(
   from: "sender@example.com",

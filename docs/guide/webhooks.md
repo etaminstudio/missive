@@ -20,6 +20,6 @@ Missive keeps its records in sync with Postmark through [webhooks](https://postm
 | Subscription change (suppressed) | suppresses the subscriber, and the dispatch and subscription when they can be found, with the reason given by Postmark (`hard_bounce`, `spam_complaint` or `manual_suppression`) |
 | Subscription change (reactivated) | unsuppresses the subscriber, dispatch and subscription |
 
-Dispatches are matched by their `postmark_message_id`, and subscribers by the recipient email address.
+Dispatches are matched by their `postmark_message_id`, and subscribers by the recipient email address. Events about unknown records are ignored.
 
 See the [webhooks endpoint reference](/reference/postmark/webhooks) for the full list of responses.

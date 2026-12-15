@@ -42,8 +42,7 @@ module Missive
       }
 
       action
-      assert_equal 404, status
-      assert_match "Missive::Subscriber not found", response.body
+      assert_equal 200, status
     end
 
     test "receive nonexistent dispatch" do
@@ -55,8 +54,7 @@ module Missive
       }
 
       action
-      assert_equal 404, status
-      assert_match "Missive::Dispatch not found", response.body
+      assert_equal 200, status
     end
 
     test "receive recipient not matching dispatch" do

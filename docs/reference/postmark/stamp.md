@@ -6,10 +6,10 @@ Missive leverages Postmark's [Bulk Email API](https://postmarkapp.com/developer/
 The Bulk API is available to all Postmark customers, subject to approval. To enable it on your account, contact Postmark support. [Learn more](https://postmarkapp.com/developer/api/bulk-email#send-bulk-emails)
 :::
 
-`Missive::Stamp::ApiClient` is a subclass of `Postmark::ApiClient`: create it with your server API token, and all the methods of the official client remain available.
+`Missive::Stamp::ApiClient` is a subclass of `Postmark::ApiClient`, so all the methods of the official client remain available. `Missive.stamp_client` creates one with the [configured](/reference/credentials#missive-configure) server API token.
 
 ```rb
-client = Missive::Stamp::ApiClient.new(Rails.application.credentials.postmark_api_token)
+client = Missive.stamp_client
 ```
 
 ## `deliver_in_bulk`
