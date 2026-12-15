@@ -27,6 +27,15 @@ module Missive
       assert_match "Cannot verify webhook", response.body
     end
 
+    test "refuse every request when no secret is configured" do
+      @payload = {"key" => "value"}
+      @headers = {}
+
+      Missive.config.stub(:webhooks_secret, nil) { action }
+      assert_equal 401, status
+      assert_match "Cannot verify webhook", response.body
+    end
+
     private
 
     def action

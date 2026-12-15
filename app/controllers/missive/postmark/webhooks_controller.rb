@@ -37,22 +37,38 @@ module Missive
 
     private
 
+    # Without a configured secret, every request is refused
     def verify_webhook
-      secret_header = request.headers["HTTP_X_POSTMARK_SECRET"]
+      secret = Missive.config.webhooks_secret
+      secret_header = request.headers["HTTP_X_POSTMARK_SECRET"].to_s
 
-      render plain: "Cannot verify webhook", status: :unauthorized if secret_header != webhooks_secret
+      return if secret.present? && ActiveSupport::SecurityUtils.secure_compare(secret_header, secret)
+
+      render plain: "Cannot verify webhook", status: :unauthorized
     end
 
     def set_payload
       @payload = JSON.parse(request.body.read).with_indifferent_access
     end
 
+    # Bulk sends return no message ID per recipient: the first event about a
+    # dispatch finds it as the subscriber's latest dispatch without one, and
+    # records the ID for the next events
     def set_dispatch
-      @dispatch = Dispatch.includes(:subscriber, :list).find_by(postmark_message_id: @payload["MessageID"])
+      @dispatch = Dispatch.includes(:subscriber, :list).find_by(postmark_message_id: @payload["MessageID"]) ||
+        dispatch_without_message_id
+      @dispatch&.update!(postmark_message_id: @payload["MessageID"]) if @dispatch&.postmark_message_id.nil?
+      @dispatch
     end
 
     def set_dispatch!
-      @dispatch = Dispatch.includes(:subscriber, :list).find_by!(postmark_message_id: @payload["MessageID"])
+      set_dispatch or raise ActiveRecord::RecordNotFound.new("Couldn't find Missive::Dispatch", Dispatch.name)
+    end
+
+    def dispatch_without_message_id
+      return if @subscriber.nil?
+
+      @subscriber.dispatches.includes(:subscriber, :list).where(postmark_message_id: nil).order(:sent_at).last
     end
 
     def set_subscriber!
@@ -73,16 +89,15 @@ module Missive
         "Dispatch subscriber #{@dispatch.subscriber.email} does not match payload recipient #{@payload["Recipient"]}"
     end
 
-    def webhooks_secret
-      Rails.application.credentials.postmark.webhooks_secret
-    end
-
     def handle_bad_request(e)
       render plain: e.message, status: :bad_request
     end
 
+    # Postmark retries any answer but 2xx, and its test payloads reference
+    # unknown records: an event about one is ignored, not an error
     def handle_not_found(e)
-      render plain: "#{e.model} not found", status: :not_found
+      logger.info("Missive webhook ignored: #{e.model} not found")
+      head :ok
     end
 
     def handle_no_matching_pattern

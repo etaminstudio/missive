@@ -158,8 +158,7 @@ module Missive
       }
 
       action
-      assert_equal 404, status
-      assert_match "Missive::Subscriber not found", response.body
+      assert_equal 200, status
     end
 
     private

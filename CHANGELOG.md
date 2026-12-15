@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+- Add `Missive.configure`, with the `postmark_api_token` and `webhooks_secret` settings, and `Missive.stamp_client`
+- Webhooks: refuse every request when no secret is configured
+- Webhooks: respond 200 to events about unknown records, so that Postmark stops retrying them
+- Webhooks: find a dispatch sent without a message ID (bulk sends) through its subscriber, and record the ID
+
 ## [0.0.4] - 2026-02-04
 
 - Fix associations collision checks and configuration
