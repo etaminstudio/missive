@@ -38,4 +38,6 @@ end
 
 A setting left unset falls back to the credentials above.
 
+Unsubscribing has its own settings, `unsubscribe_url` and `unsubscribe_kept_suppressions`: see [Unsubscribing](/guide/unsubscribing#making-it-your-own).
+
 `Missive.stamp_client` returns a [Stamp API client](/reference/postmark/stamp) with the configured token, and raises `Missive::ConfigurationError` when there is none.

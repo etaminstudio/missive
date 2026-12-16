@@ -1,0 +1,13 @@
+en:
+  missive:
+    unsubscribes:
+      show:
+        title: Unsubscribe
+        description: Confirm to stop receiving “%{list}”. Your other subscriptions don't change.
+        submit: Unsubscribe
+      create:
+        title: Unsubscribed
+        description: You won't receive “%{list}” anymore.
+      invalid:
+        title: Invalid link
+        description: This unsubscribe link is invalid.
