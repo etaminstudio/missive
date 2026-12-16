@@ -3,6 +3,7 @@ PATH
   specs:
     missive (0.0.4)
       crawler_detect (>= 1.2)
+      csv (>= 3.2)
       postmark-rails (>= 0.22.1)
       rails (>= 8.0.0)
       rails-pattern_matching (>= 0.3.0)
@@ -97,6 +98,7 @@ GEM
     crass (1.0.6)
     crawler_detect (1.2.23)
       qonfig (>= 0.24)
+    csv (3.3.7)
     date (3.4.1)
     drb (2.2.3)
     erb (5.0.2)

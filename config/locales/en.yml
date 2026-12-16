@@ -11,3 +11,8 @@ en:
       invalid:
         title: Invalid link
         description: This unsubscribe link is invalid.
+    import_subscribers:
+      errors:
+        malformed_csv: "Unreadable CSV file: %{detail}"
+        invalid_headers: The first column must be email.
+        not_saved: Import cancelled, nothing was saved.
