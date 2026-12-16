@@ -77,12 +77,13 @@ result = Missive::ImportSubscribers.call(list, csv: File.read("subscribers.csv")
 result = Missive::ImportSubscribers.call(list, addresses: "jane@example.com\njohn@example.com")
 ```
 
-- **CSV**: the first column is `email`, the separator a comma or a semicolon. Other columns named after a column of `missive_subscribers` (a `first_name` your app added, for example) are stored on the new subscribers. The others are ignored.
+- **CSV**: the first column is `email`, the separator a comma or a semicolon. Other columns named after a column of `missive_subscribers` (a `first_name` your app added, for example) are stored on the new subscribers, a blank cell getting the column's default. The others are ignored.
 - **Pasted text**: one address per line. Blank lines and spaces around the addresses are ignored.
 - **Addresses** are stored downcased. One that fails `Missive::EmailFormat` is left out and listed in `result.rejected`.
 - **Idempotent**: existing subscribers are reused, and importing again subscribes nobody twice.
 - **Atomic**: when a row can't be saved, nothing is.
-- **Fast**: a handful of bulk queries, whatever the size of the file. They skip the models' callbacks, so `result.subscriber_ids` gives the subscribers newly subscribed, to act on them yourself.
+- **Fast**: a handful of bulk queries, whatever the size of the file. They skip the models' callbacks, so `result.subscriber_ids` gives the reachable subscribers newly subscribed, to act on them yourself.
+- **Suppressed addresses** (a hard bounce, a spam complaint…) are subscribed too, but they receive nothing: `result.suppressed` counts them, and `subscriber_ids` leaves them out.
 
 | Result | |
 | --- | --- |
@@ -92,5 +93,6 @@ result = Missive::ImportSubscribers.call(list, addresses: "jane@example.com\njoh
 | `existing` | addresses already subscribed, or repeated |
 | `skipped` | rows without an email |
 | `rejected` | invalid addresses |
-| `subscriber_ids` | subscribers newly subscribed |
+| `suppressed` | subscribers in the file whose address is suppressed |
+| `subscriber_ids` | reachable subscribers newly subscribed |
 | `error` | why nothing was imported, from `missive.import_subscribers.errors.*` in your locale files |

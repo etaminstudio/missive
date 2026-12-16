@@ -72,6 +72,50 @@ module Missive
       assert_nil missive_subscribers(:john).reload.first_name
     end
 
+    test "read headers with spaces around them" do
+      Subscriber.connection.add_column :missive_subscribers, :first_name, :string
+      Subscriber.reset_column_information
+
+      import_csv("email; first_name\nalice@example.com; Alice\n")
+
+      assert_equal "Alice", Subscriber.find_by!(email: "alice@example.com").first_name
+    end
+
+    test "give a blank cell the column's default" do
+      Subscriber.connection.add_column :missive_subscribers, :format, :string, default: "html", null: false
+      Subscriber.reset_column_information
+
+      result = import_csv("email;format\nalice@example.com;\nbob@example.com;text\n")
+
+      assert result.ok?, result.error
+      assert_equal %w[html text], Subscriber.where(email: %w[alice@example.com bob@example.com]).order(:email).pluck(:format)
+    end
+
+    test "count suppressed subscribers apart, out of the subscribers newly subscribed" do
+      jane = missive_subscribers(:jane)
+
+      result = import_csv("email\n#{jane.email}\nalice@example.com\n")
+
+      assert_equal [2, 1], [result.created, result.suppressed]
+      assert_equal [Subscriber.find_by!(email: "alice@example.com").id], result.subscriber_ids
+    end
+
+    test "import the file when the pasted addresses are blank" do
+      result = Missive::ImportSubscribers.call(@list, csv: "email\nalice@example.com\n", addresses: "")
+
+      assert_equal 1, result.created
+    end
+
+    test "keep the database's error out of the message" do
+      Subscriber.connection.add_column :missive_subscribers, :code, :string
+      Subscriber.connection.add_check_constraint :missive_subscribers, "code <> 'bad'", name: "code_is_good"
+      Subscriber.reset_column_information
+
+      result = import_csv("email;code\nalice@example.com;bad\n")
+
+      assert_equal "Import cancelled, nothing was saved.", result.error
+    end
+
     test "refuse a file whose first column isn't email, importing nothing" do
       result = nil
 
