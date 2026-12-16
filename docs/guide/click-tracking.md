@@ -8,7 +8,13 @@ Missive can count the clicks on the links of a message, per link and per recipie
 message.send!(mail, track_clicks: true)
 ```
 
-Each `http(s)` link of the mail becomes a short redirect, `/missive/c/:token/:recipient_token`, registered as a [`Missive::Link`](#links). Postmark replaces `{{{recipient_token}}}` with each recipient's token. Unsubscribe links are left as they are: an unsubscribe is not a click, and the link must work without the redirect.
+Each `http(s)` link of the mail becomes a short redirect, `/missive/c/:token/:recipient_token`, registered as a [`Missive::Link`](#links). Postmark replaces `{{{recipient_token}}}` with each recipient's token. This works on the HTML and text parts of a multipart mail, or on the body of a single-part one. In the text part, punctuation right after a URL stays out of the link.
+
+Some links are left as they are:
+
+- unsubscribe links: an unsubscribe is not a click, and the link must work without the redirect;
+- URLs with a `{{placeholder}}`: Postmark fills it in the mail, but the redirect's stored target would keep it;
+- redirects already, when a mail is tracked again.
 
 The engine must be mounted under its default name, and the app's routes or mailer `default_url_options` must give a host, as for [unsubscribe links](/guide/unsubscribing#the-link).
 
@@ -41,7 +47,7 @@ stats.clickers_count # recipients with at least one click by a person
 
 ## Consolidation
 
-Raw clicks are tied to recipients. After `click_retention` (30 days by default), `Missive::ConsolidateClicks` reduces a message's clicks to counters on its links, and deletes them. The stats then read the counters. A click on a consolidated link only moves its counter.
+Raw clicks are tied to recipients. After `click_retention` (30 days by default), `Missive::ConsolidateClicks` reduces a message's clicks to counters on its links, and deletes them. The stats then read the counters. A click on a consolidated link only moves its counter. A click recorded during a consolidation is added to the counters at the next run.
 
 Schedule `Missive::ConsolidateClicksJob` once a day with your job backend. It runs on the `queue_name` setting, or on your app's default queue.
 
