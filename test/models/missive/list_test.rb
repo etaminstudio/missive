@@ -88,14 +88,6 @@ module Missive
       end
     end
 
-    test "adds the description to its full name" do
-      list = missive_lists(:newsletter)
-
-      assert_equal "My Newsletter", list.full_name
-      list.description = "every week"
-      assert_equal "My Newsletter (every week)", list.full_name
-    end
-
     test "orders the default list first, then public and private lists by name" do
       missive_lists(:pristine).update!(default_list: true)
       public_list = List.create!(name: "B public", visibility: :public, sender: missive_senders(:david))

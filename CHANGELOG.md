@@ -1,8 +1,8 @@
 ## [Unreleased]
 
 - Add migrations to the installer: run `bin/rails generate missive:install --skip` after upgrading
-- Lists: `description` and `full_name`, `visibility` (public or private), default and preview lists, unique names, `ordered`
-- Subscribers: normalized and unique emails, Postmark's email format (`Missive::EmailFormat`) and the `invalid_email` suppression reason, `first_name` and `last_name`, `ordered`. Creating or changing a subscriber with an email Postmark refuses now raises `ActiveRecord::RecordInvalid`, including through `init_subscriber`.
+- Lists: `description`, `visibility` (public or private), default and preview lists, unique names, `ordered`
+- Subscribers: normalized and unique emails, Postmark's email format (`Missive::EmailFormat`) and the `invalid_email` suppression reason, `ordered`. Creating or changing a subscriber with an email Postmark refuses now raises `ActiveRecord::RecordInvalid`, including through `init_subscriber`.
 - Senders: normalized emails
 - Subscriptions: `generates_token_for :unsubscribe`
 - Webhooks: ignore events about sends to the preview list

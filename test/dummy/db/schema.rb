@@ -81,8 +81,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_235114) do
     t.integer "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "first_name"
-    t.string "last_name"
     t.index "lower(email)", name: "index_missive_subscribers_on_lower_email", unique: true
     t.index ["user_id"], name: "index_missive_subscribers_on_user_id"
   end

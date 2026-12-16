@@ -20,7 +20,6 @@ module Missive
       MIGRATIONS = %w[
         install_missive
         add_settings_to_missive_lists
-        add_names_to_missive_subscribers
         add_unique_email_index_to_missive_subscribers
       ].freeze
 

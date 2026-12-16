@@ -33,11 +33,6 @@ module Missive
       name || super
     end
 
-    # The name followed by the description, in parentheses
-    def full_name
-      description.present? ? "#{name} (#{description})" : name
-    end
-
     private
 
     # update_all, so that the other list's validations and callbacks don't

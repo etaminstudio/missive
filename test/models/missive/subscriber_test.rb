@@ -65,12 +65,6 @@ module Missive
       assert_equal "invalid_email", subscriber.suppression_reason
     end
 
-    test "has a first and a last name" do
-      subscriber = Subscriber.create!(email: "casey@example.com", first_name: "Casey", last_name: "Jones")
-
-      assert_equal ["Casey", "Jones"], [subscriber.first_name, subscriber.last_name]
-    end
-
     test "orders the newest first, ties broken by id" do
       now = Time.current
       twins = Array.new(2) { |i| Subscriber.create!(email: "twin-#{i}@example.com", created_at: now) }

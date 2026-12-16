@@ -7,7 +7,7 @@ A list of subscribers, i.e. a newsletter. It uses a specific [Message Stream](ht
 | Column | Type | Notes |
 | --- | --- | --- |
 | `name` | string | required, unique |
-| `description` | string | shown after the name by `full_name` |
+| `description` | string | |
 | `visibility` | integer | enum: `public` or `private` (default) |
 | `default_list` | boolean | at most one list, default `false` |
 | `preview_list` | boolean | at most one list, default `false` |
@@ -43,7 +43,6 @@ Marking a list as default (or preview) unmarks the previous one. Partial unique 
 ## Scopes and methods
 
 - `ordered`: the default list first, then public lists, then private lists, each by name
-- `full_name`: the name followed by the description in parentheses, e.g. `"Weekly (every Friday)"`
 - `to_s`: the name
 
 ::: tip

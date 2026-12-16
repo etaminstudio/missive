@@ -7,8 +7,6 @@ A person who has opted in to receiving emails or has been added manually, option
 | Column | Type | Notes |
 | --- | --- | --- |
 | `email` | string | required, unique whatever its case |
-| `first_name` | string | |
-| `last_name` | string | |
 | `user_id` | bigint | host app `User`, optional |
 | `suppressed_at` | timestamp | see [Suppressible](/reference/concerns/suppressible) |
 | `suppression_reason` | integer | enum, see [Suppressible](/reference/concerns/suppressible), plus `invalid_email` |

@@ -20,7 +20,6 @@ module Missive
     test "creates the migrations added since the first version" do
       run_generator
       assert_migration "db/migrate/add_settings_to_missive_lists.rb", /class AddSettingsToMissiveLists/
-      assert_migration "db/migrate/add_names_to_missive_subscribers.rb", /class AddNamesToMissiveSubscribers/
       assert_migration "db/migrate/add_unique_email_index_to_missive_subscribers.rb", /class AddUniqueEmailIndexToMissiveSubscribers/
     end
 
