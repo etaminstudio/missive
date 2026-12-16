@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Unsubscribe from one list: `/missive/u/:token(/:message_id)`, with a confirm page and one-click unsubscribes (RFC 8058), or from an app's own controller with `Missive::Unsubscribing`. `Subscription#unsubscribe_url` builds the link. Settings: `unsubscribe_kept_suppressions`, `unsubscribe_url`
+
 - Add migrations to the installer: run `bin/rails generate missive:install --skip` after upgrading
 - Lists: `description`, `visibility` (public or private), default and preview lists, unique names, `ordered`
 - Subscribers: normalized and unique emails, Postmark's email format (`Missive::EmailFormat`) and the `invalid_email` suppression reason, `ordered`. Creating or changing a subscriber with an email Postmark refuses now raises `ActiveRecord::RecordInvalid`, including through `init_subscriber`.
