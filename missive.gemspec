@@ -35,6 +35,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rails", ">= 8.0.0"
   spec.add_dependency "postmark-rails", ">= 0.22.1"
   spec.add_dependency "crawler_detect", ">= 1.2"
+  spec.add_dependency "csv", ">= 3.2"
   spec.add_dependency "time_for_a_boolean", ">= 0.2.1"
   spec.add_dependency "rails-pattern_matching", ">= 0.3.0"
 

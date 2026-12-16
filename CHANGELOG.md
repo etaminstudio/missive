@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Import subscribers to a list from a CSV file or pasted addresses: `Missive::ImportSubscribers`. New dependency: csv
+
 - Click tracking: `send!(mail, track_clicks: true)` turns the links into redirects that count clicks per link and per recipient, telling scanners apart. `Missive::ClickStats`, and `Missive::ConsolidateClicksJob` to reduce old clicks to counters. New tables: run `bin/rails generate missive:install --skip`. New dependency: crawler_detect. Settings: `click_burst_links`, `click_burst_window`, `click_delivery_window`, `click_retention`, `queue_name`
 
 - Send a message to its list: `Message#send!(mail)`, or per-audience variants, through Postmark's bulk API, with per-recipient unsubscribe links and RFC 8058 headers. Refused addresses are suppressed with `invalid_email`. Setting: `recipient_variables`
