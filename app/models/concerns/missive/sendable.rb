@@ -28,13 +28,17 @@ module Missive
     # A send that stopped halfway (a timeout, an error about the request)
     # can be run again: subscribers with a dispatch are left out. Two sends
     # of the same message must not run at the same time.
-    def send!(mail_or_variants, stamp: Missive.stamp_client)
+    #
+    # With track_clicks, the links of each mail first become click-counting
+    # redirects (ClickTrackable).
+    def send!(mail_or_variants, stamp: Missive.stamp_client, track_clicks: false)
       raise AlreadySentError, "message #{id} was already sent" if sent?
 
       variants = mail_or_variants.is_a?(Array) ? mail_or_variants : [[mail_or_variants, nil]]
       now = Time.current
 
       variants.each do |mail, subscriber_ids|
+        track_links(mail) if track_clicks
         # The webhooks find dispatches by the stream Postmark sent on. Cleared
         # first: setting the header again would add a second one.
         if postmark_message_stream_id.present?
@@ -80,7 +84,8 @@ module Missive
     end
 
     # Postmark replaces the {{{placeholders}}} of the shared body with each
-    # recipient's template model: {{{unsubscribe_url}}}, and the app's
+    # recipient's template model: {{{unsubscribe_url}}}, {{{recipient_token}}}
+    # (in tracked links, see Link#redirect_url), and the app's
     # Missive.config.recipient_variables. The same unsubscribe URL rides the
     # List-Unsubscribe headers, for the inbox's own button (RFC 8058).
     def recipient_entries(chunk)
@@ -94,7 +99,7 @@ module Missive
 
         {
           "To" => email,
-          "TemplateModel" => {"unsubscribe_url" => url, **variables},
+          "TemplateModel" => {"unsubscribe_url" => url, "recipient_token" => RecipientToken.generate(subscriber_id), **variables},
           "Headers" => [
             {"Name" => "List-Unsubscribe", "Value" => "<#{url}>"},
             {"Name" => "List-Unsubscribe-Post", "Value" => "List-Unsubscribe=One-Click"}

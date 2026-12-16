@@ -1,5 +1,6 @@
 require "missive/version"
 require "missive/engine"
 require "postmark"
+require "crawler_detect"
 require "missive/stamp/api_client"
 require "missive/configuration"

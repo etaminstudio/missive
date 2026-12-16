@@ -1,0 +1,29 @@
+class AddClickTrackingToMissive < <%= migration_class_name %>
+  def change
+    # The distinct URLs of a sent message, behind their redirect
+    create_table :missive_links do |t|
+      t.references :message, null: false, foreign_key: {to_table: :missive_messages}, index: false
+      t.text :url, null: false
+      t.integer :position, null: false
+      t.string :token, null: false, index: {unique: true}
+      # Filled in when the raw clicks are consolidated
+      t.integer :clicks_count, default: 0, null: false
+      t.integer :clickers_count, default: 0, null: false
+      t.integer :automated_clicks_count, default: 0, null: false
+      t.datetime :consolidated_at
+      t.timestamps
+
+      t.index [:message_id, :url], unique: true
+    end
+
+    # Raw clicks, kept until consolidated
+    create_table :missive_clicks do |t|
+      t.references :link, null: false, foreign_key: {to_table: :missive_links}
+      t.references :dispatch, foreign_key: {to_table: :missive_dispatches, on_delete: :nullify}
+      t.datetime :clicked_at, null: false
+      t.string :user_agent
+      t.string :ip_network
+      t.boolean :crawler, default: false, null: false
+    end
+  end
+end

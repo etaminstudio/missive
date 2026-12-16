@@ -53,6 +53,10 @@ Missive.configure do |config|
 end
 ```
 
+## Click tracking
+
+`send!(mail, track_clicks: true)` turns the links of the mail into redirects that count clicks: see [Click tracking](/guide/click-tracking).
+
 ## The Stamp client
 
 The low-level [Stamp API client](/reference/postmark/stamp) can also send any bulk email:

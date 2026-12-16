@@ -2,6 +2,7 @@ PATH
   remote: .
   specs:
     missive (0.0.4)
+      crawler_detect (>= 1.2)
       postmark-rails (>= 0.22.1)
       rails (>= 8.0.0)
       rails-pattern_matching (>= 0.3.0)
@@ -94,6 +95,8 @@ GEM
       bigdecimal
       rexml
     crass (1.0.6)
+    crawler_detect (1.2.23)
+      qonfig (>= 0.24)
     date (3.4.1)
     drb (2.2.3)
     erb (5.0.2)
@@ -161,6 +164,8 @@ GEM
     public_suffix (6.0.2)
     puma (7.0.4)
       nio4r (~> 2.0)
+    qonfig (0.31.0)
+      base64 (>= 0.2)
     racc (1.8.1)
     rack (3.2.3)
     rack-session (2.1.1)
