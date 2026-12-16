@@ -15,6 +15,11 @@ bin/rails generate missive:install --skip
 bin/rails db:migrate
 ```
 
+Some migrations check existing data first, and stop with a message listing what to fix:
+
+- `add_settings_to_missive_lists` makes list names unique: rename lists that share a name.
+- `add_unique_email_index_to_missive_subscribers` strips and downcases emails, and makes them unique: merge subscribers whose emails only differ by case or spaces.
+
 ## Tables
 
 | Table | Model |
