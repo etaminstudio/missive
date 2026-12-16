@@ -1,5 +1,7 @@
 module Missive
   class Message < ApplicationRecord
+    include Sendable
+
     belongs_to :sender
     belongs_to :list, counter_cache: :messages_count
     has_many :dispatches, dependent: :destroy

@@ -14,6 +14,11 @@ module Missive
     # (or nil). Unset, the links go to /missive/u/:token/:message_id.
     attr_accessor :unsubscribe_url
 
+    # Adds variables to each recipient's template model when sending, for
+    # the {{{placeholders}}} of the mail: called with the subscription and
+    # the message, returns a Hash
+    attr_accessor :recipient_variables
+
     def initialize
       @unsubscribe_kept_suppressions = %w[hard_bounce spam_complaint manual_suppression]
     end

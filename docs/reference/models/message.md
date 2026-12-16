@@ -1,10 +1,8 @@
-# Message <Badge type="warning" text="WIP" />
+# Message
 
 An email sent to the subscribers of a given [list](/reference/models/list).
 
-::: warning Work in progress
-Message content and sending are not implemented yet. See [Sending messages](/guide/sending-messages).
-:::
+`message.send!(mail)` sends it to the list: see [Sending messages](/guide/sending-messages).
 
 ## Columns
 

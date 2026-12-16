@@ -45,4 +45,4 @@ Missive is a lightweight Rails toolkit for building newsletter features. It prov
 
 ## Status
 
-Missive is in early development (`0.0.x`). Subscriber, sender and list management, as well as webhook processing, are usable today. Composing and sending messages is still being built: pages covering it are flagged <Badge type="warning" text="WIP" />.
+Missive is in early development (`0.0.x`). Subscriber, sender and list management, sending messages, unsubscribing and webhook processing are usable today. Pages covering parts still being built are flagged <Badge type="warning" text="WIP" />.
