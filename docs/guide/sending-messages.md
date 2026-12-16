@@ -17,16 +17,17 @@ mail = NewsletterMailer.issue(message).message # a Mail::Message, with from, sub
 message.send!(mail)
 ```
 
-`send!` goes through Postmark's [Bulk Email API](https://postmarkapp.com/developer/api/bulk-email), 500 recipients per call (`Missive::Message::SEND_CHUNK_SIZE`). The mail is the shared body: give it the message stream Postmark should use.
+`send!` goes through Postmark's [Bulk Email API](https://postmarkapp.com/developer/api/bulk-email), 500 recipients per call (`Missive::Message::SEND_CHUNK_SIZE`). The mail is the shared body. It goes on the message's `postmark_message_stream_id`, or on the mail's own stream when the message has none.
 
 - **Recipients**: the subscribers of the list whose subscriber and subscription are not suppressed.
 - **Dispatches**: one per recipient, with `sent_at`. The bulk API answers without per-recipient IDs: the first [webhook](/guide/webhooks) about each dispatch fills in its `postmark_message_id`.
-- **Addresses Postmark refuses**: an address that fails `Missive::EmailFormat` is not sent to, and its subscriber is suppressed with the `invalid_email` reason. When Postmark refuses a whole call anyway, Missive sends that chunk one by one and suppresses the refused addresses the same way.
+- **Addresses Postmark refuses**: an address that fails `Missive::EmailFormat` is not sent to, and its subscriber is suppressed with the `invalid_email` reason. When Postmark refuses a whole call over an address anyway, Missive sends that chunk one by one and suppresses the refused addresses the same way. When it refuses them all, or answers with an error about the request itself (an unconfirmed sender signature, an unknown stream…), `send!` raises and suppresses nobody.
+- **Running it again**: a send that stopped halfway can run again. Subscribers who already have a dispatch of the message are left out. Don't run two sends of the same message at the same time.
 - **Once only**: the message and the list get `sent_at` / `last_message_sent_at`. Sending a message again raises `Missive::Message::AlreadySentError`.
 
 ### Variants
 
-To vary the body per audience, pass `[mail, subscriber_ids]` pairs. Each mail goes to the reachable subscribers among its IDs:
+To vary the body per audience, pass `[mail, subscriber_ids]` pairs. Each mail goes to the reachable subscribers among its IDs. A subscriber in several variants gets the first one only:
 
 ```rb
 message.send!([

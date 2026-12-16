@@ -127,6 +127,79 @@ module Missive
       assert @message.reload.sent?
     end
 
+    test "raise on an error about the request, suppressing nobody" do
+      stamp = Object.new
+      def stamp.deliver_message_in_bulk(*) = raise(::Postmark::ApiInputError.new(400, "{}", {"ErrorCode" => 400}))
+
+      assert_raises(::Postmark::ApiInputError) { @message.send!(@mail, stamp:) }
+
+      assert_not @reachable.reload.suppressed?
+    end
+
+    test "raise when Postmark refuses every address of a chunk, suppressing nobody" do
+      other = subscribe("other@example.com")
+      stamp = FakeStamp.new { true }
+
+      assert_raises(::Postmark::InvalidEmailRequestError) { @message.send!(@mail, stamp:) }
+
+      assert_not @reachable.reload.suppressed?
+      assert_not other.reload.suppressed?
+    end
+
+    test "resume a send that failed halfway, without sending twice" do
+      stub_const(:SEND_CHUNK_SIZE, 1) do
+        subscribe("later@example.com")
+        failing = FakeStamp.new
+        failing.define_singleton_method(:deliver_message_in_bulk) do |mail, recipients|
+          raise ::Postmark::TimeoutError if recipients.first["To"] == "later@example.com"
+
+          @calls << [mail, recipients]
+          {id: "bulk-1", status: "Accepted"}
+        end
+        assert_raises(::Postmark::TimeoutError) { @message.send!(@mail, stamp: failing) }
+
+        @message.send!(@mail, stamp: @stamp)
+      end
+
+      assert_equal ["later@example.com"], @stamp.recipients.map { |entry| entry["To"] }
+      assert_equal 2, @message.reload.dispatches_count
+    end
+
+    test "send a subscriber in several variants only the first" do
+      other_mail = Mail.new(subject: "Hello again", from: "sender@example.com")
+
+      @message.send!([[@mail, [@reachable.id]], [other_mail, [@reachable.id]]], stamp: @stamp)
+
+      assert_equal [@mail], @stamp.calls.map(&:first)
+    end
+
+    test "send on the message's stream" do
+      @mail.message_stream = "outbound"
+
+      @message.send!(@mail, stamp: @stamp)
+
+      assert_equal "broadcast", @mail.message_stream
+    end
+
+    test "record the mail's stream when the message has none" do
+      @message.update!(postmark_message_stream_id: nil)
+      @mail.message_stream = "outbound"
+
+      @message.send!(@mail, stamp: @stamp)
+
+      assert_equal "outbound", @message.dispatches.sole.postmark_message_stream_id
+    end
+
+    test "send to an address stored with capitals" do
+      # Raw SQL: normalizes would downcase it, as for rows an app inserts in bulk
+      Subscriber.connection.execute("UPDATE missive_subscribers SET email = 'Reachable@Example.com' WHERE id = #{@reachable.id}")
+
+      @message.send!(@mail, stamp: @stamp)
+
+      assert_not @reachable.reload.suppressed?
+      assert_equal ["Reachable@Example.com"], @stamp.recipients.map { |entry| entry["To"] }
+    end
+
     private
 
     def subscribe(email)
