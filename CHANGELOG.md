@@ -6,7 +6,6 @@
 - Senders: normalized emails
 - Subscriptions: `generates_token_for :unsubscribe`
 - Webhooks: ignore events about sends to the preview list
-
 - Add `Missive.configure`, with the `postmark_api_token` and `webhooks_secret` settings, and `Missive.stamp_client`
 - Webhooks: refuse every request when no secret is configured
 - Webhooks: respond 200 to events about unknown records, so that Postmark stops retrying them
