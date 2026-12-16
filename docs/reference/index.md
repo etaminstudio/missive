@@ -12,7 +12,7 @@ A comprehensive list of the features and settings included in Missive. All class
 - [Subscriber](/reference/models/subscriber): a person receiving messages
 - [Subscription](/reference/models/subscription): a subscriber's membership in a list
 - [List](/reference/models/list): a newsletter, with its subscribers and messages
-- [Message](/reference/models/message): an email sent to a list <Badge type="warning" text="WIP" />
+- [Message](/reference/models/message): an email sent to a list
 - [Dispatch](/reference/models/dispatch): a message sent to one subscriber
 
 ## Concerns

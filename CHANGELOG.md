@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Send a message to its list: `Message#send!(mail)`, or per-audience variants, through Postmark's bulk API, with per-recipient unsubscribe links and RFC 8058 headers. Refused addresses are suppressed with `invalid_email`. Setting: `recipient_variables`
+
 - Unsubscribe from one list: `/missive/u/:token(/:message_id)`, with a confirm page and one-click unsubscribes (RFC 8058), or from an app's own controller with `Missive::Unsubscribing`. `Subscription#unsubscribe_url` builds the link. Settings: `unsubscribe_kept_suppressions`, `unsubscribe_url`
 
 - Add migrations to the installer: run `bin/rails generate missive:install --skip` after upgrading
