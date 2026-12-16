@@ -11,10 +11,7 @@ module Missive
 
     # The full URL of the unsubscribe link, for a message of the list
     def unsubscribe_url(message: nil)
-      token = generate_token_for(:unsubscribe)
-      return Missive.config.unsubscribe_url.call(token, message&.id) if Missive.config.unsubscribe_url
-
-      Missive.url(:unsubscribe, token, message&.id)
+      Missive.unsubscribe_url(generate_token_for(:unsubscribe), message&.id)
     end
 
     validates :list, uniqueness: {scope: :subscriber,

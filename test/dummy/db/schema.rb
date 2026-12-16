@@ -11,6 +11,17 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.0].define(version: 2026_12_15_235114) do
+  create_table "missive_clicks", force: :cascade do |t|
+    t.integer "link_id", null: false
+    t.integer "dispatch_id"
+    t.datetime "clicked_at", null: false
+    t.string "user_agent"
+    t.string "ip_network"
+    t.boolean "crawler", default: false, null: false
+    t.index ["dispatch_id"], name: "index_missive_clicks_on_dispatch_id"
+    t.index ["link_id"], name: "index_missive_clicks_on_link_id"
+  end
+
   create_table "missive_dispatches", force: :cascade do |t|
     t.integer "subscriber_id", null: false
     t.integer "message_id", null: false
@@ -29,6 +40,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_235114) do
     t.index ["sender_id"], name: "index_missive_dispatches_on_sender_id"
     t.index ["subscriber_id", "message_id"], name: "index_missive_dispatches_on_subscriber_id_and_message_id", unique: true
     t.index ["subscriber_id"], name: "index_missive_dispatches_on_subscriber_id"
+  end
+
+  create_table "missive_links", force: :cascade do |t|
+    t.integer "message_id", null: false
+    t.text "url", null: false
+    t.integer "position", null: false
+    t.string "token", null: false
+    t.integer "clicks_count", default: 0, null: false
+    t.integer "clickers_count", default: 0, null: false
+    t.integer "automated_clicks_count", default: 0, null: false
+    t.datetime "consolidated_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id", "url"], name: "index_missive_links_on_message_id_and_url", unique: true
+    t.index ["token"], name: "index_missive_links_on_token", unique: true
   end
 
   create_table "missive_lists", force: :cascade do |t|
@@ -103,9 +129,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_235114) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "missive_clicks", "missive_dispatches", column: "dispatch_id", on_delete: :nullify
+  add_foreign_key "missive_clicks", "missive_links", column: "link_id"
   add_foreign_key "missive_dispatches", "missive_messages", column: "message_id"
   add_foreign_key "missive_dispatches", "missive_senders", column: "sender_id"
   add_foreign_key "missive_dispatches", "missive_subscribers", column: "subscriber_id"
+  add_foreign_key "missive_links", "missive_messages", column: "message_id"
   add_foreign_key "missive_lists", "missive_senders", column: "sender_id"
   add_foreign_key "missive_messages", "missive_lists", column: "list_id"
   add_foreign_key "missive_messages", "missive_senders", column: "sender_id"

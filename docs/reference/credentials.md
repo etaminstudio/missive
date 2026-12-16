@@ -38,6 +38,6 @@ end
 
 A setting left unset falls back to the credentials above.
 
-Unsubscribing has its own settings, `unsubscribe_url` and `unsubscribe_kept_suppressions`: see [Unsubscribing](/guide/unsubscribing#making-it-your-own). Sending has `recipient_variables`: see [Sending messages](/guide/sending-messages#per-recipient-variables).
+Unsubscribing has its own settings, `unsubscribe_url` and `unsubscribe_kept_suppressions`: see [Unsubscribing](/guide/unsubscribing#making-it-your-own). Sending has `recipient_variables`: see [Sending messages](/guide/sending-messages#per-recipient-variables). Click tracking has `click_burst_links`, `click_burst_window`, `click_delivery_window`, `click_retention` and `queue_name`: see [Click tracking](/guide/click-tracking#settings).
 
 `Missive.stamp_client` returns a [Stamp API client](/reference/postmark/stamp) with the configured token, and raises `Missive::ConfigurationError` when there is none.

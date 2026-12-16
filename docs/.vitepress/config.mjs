@@ -46,7 +46,8 @@ export default defineConfig({
             { text: 'Senders & lists', link: '/guide/senders-and-lists' },
             { text: 'Postmark webhooks', link: '/guide/webhooks' },
             { text: 'Unsubscribing', link: '/guide/unsubscribing' },
-            { text: 'Sending messages', link: '/guide/sending-messages' }
+            { text: 'Sending messages', link: '/guide/sending-messages' },
+            { text: 'Click tracking', link: '/guide/click-tracking' }
           ]
         },
         {

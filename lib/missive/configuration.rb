@@ -19,8 +19,21 @@ module Missive
     # the message, returns a Hash
     attr_accessor :recipient_variables
 
+    # Click tracking: clicks are automated when click_burst_links different
+    # links are opened within click_burst_window by the same recipient, or
+    # within click_delivery_window after the delivery. Raw clicks are kept
+    # click_retention after the send, then consolidated.
+    attr_accessor :click_burst_window, :click_burst_links, :click_delivery_window, :click_retention
+
+    # Queue of Missive's jobs; unset, the app's default queue
+    attr_accessor :queue_name
+
     def initialize
       @unsubscribe_kept_suppressions = %w[hard_bounce spam_complaint manual_suppression]
+      @click_burst_window = 10.seconds
+      @click_burst_links = 3
+      @click_delivery_window = 30.seconds
+      @click_retention = 30.days
     end
 
     # Server API token of the Postmark server used to send messages
@@ -40,6 +53,14 @@ module Missive
 
   def self.configure
     yield config
+  end
+
+  # Full URL of an unsubscribe link: the unsubscribe_url setting when set,
+  # or else the engine's route
+  def self.unsubscribe_url(token, message_id)
+    return config.unsubscribe_url.call(token, message_id) if config.unsubscribe_url
+
+    url(:unsubscribe, token, message_id)
   end
 
   # Postmark client used to send messages

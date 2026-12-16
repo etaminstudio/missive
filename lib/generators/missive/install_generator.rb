@@ -21,6 +21,7 @@ module Missive
         install_missive
         add_settings_to_missive_lists
         add_unique_email_index_to_missive_subscribers
+        add_click_tracking_to_missive
       ].freeze
 
       def copy_missive_migrations
