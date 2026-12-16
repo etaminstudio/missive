@@ -39,6 +39,11 @@ module Missive
       end
     end
 
+    # The IDs of the raw clicks counted
+    def click_ids
+      raw_clicks.map(&:id)
+    end
+
     # Consolidation is all or nothing per message (ConsolidateClicks)
     def consolidated?
       links.any?(&:consolidated?)

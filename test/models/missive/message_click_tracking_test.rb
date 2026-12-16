@@ -85,6 +85,65 @@ module Missive
       Missive.instance_variable_set(:@config, nil)
     end
 
+    test "track the links of an app's unsubscribe route that puts the token in the query string" do
+      Missive.configure { |config| config.unsubscribe_url = ->(token, message_id) { "https://app.example/?unsubscribe=#{token}" } }
+      @mail.text_part.body = "Shop: https://app.example/shop\nOr: https://app.example/?unsubscribe=abc123\n"
+
+      text = send_tracked.text_part.decoded
+
+      assert_equal "Shop: #{links.find_by!(url: "https://app.example/shop").redirect_url}\nOr: https://app.example/?unsubscribe=abc123\n", text
+    ensure
+      Missive.instance_variable_set(:@config, nil)
+    end
+
+    test "leave a URL with a placeholder alone: Postmark doesn't fill in the redirect's target" do
+      @mail.html_part.body = %(<a href="https://example.com/account?email={{{email}}}">Account</a>)
+      @mail.text_part.body = "Account: https://example.com/account?email={{{email}}}\n"
+
+      sent = send_tracked
+
+      assert_equal %(<a href="https://example.com/account?email={{{email}}}">Account</a>), sent.html_part.decoded
+      assert_equal "Account: https://example.com/account?email={{{email}}}\n", sent.text_part.decoded
+      assert_empty links
+    end
+
+    test "keep the punctuation after a URL of the text part out of the link" do
+      @mail.text_part.body = "Read it (https://example.com/a), then https://example.com/b.\n"
+
+      text = send_tracked.text_part.decoded
+
+      assert_equal ["https://example.com/a", "https://example.com/b"], links.pluck(:url).last(2)
+      assert_equal "Read it (#{links.find_by!(url: "https://example.com/a").redirect_url}), then #{links.find_by!(url: "https://example.com/b").redirect_url}.\n", text
+    end
+
+    test "track a mail again without wrapping its redirects in redirects" do
+      @message.send!(@mail, stamp: @stamp, track_clicks: true)
+      before = links.count
+      @message.update!(sent_at: nil)
+
+      send_tracked
+
+      assert_equal before, links.count
+    end
+
+    test "track the links of a mail with an HTML body only" do
+      mail = Mail.new(subject: "Hello", from: "sender@example.com", content_type: "text/html; charset=UTF-8",
+        body: %(<a href="https://example.com/only">Only</a>))
+
+      @message.send!(mail, stamp: @stamp, track_clicks: true)
+
+      assert_equal ["https://example.com/only"], links.pluck(:url)
+      assert_includes mail.decoded, ERB::Util.html_escape(links.sole.redirect_url)
+    end
+
+    test "track the links of a plain text mail" do
+      mail = Mail.new(subject: "Hello", from: "sender@example.com", body: "Go: https://example.com/only\n")
+
+      @message.send!(mail, stamp: @stamp, track_clicks: true)
+
+      assert_equal "Go: #{links.sole.redirect_url}\n", mail.body.decoded
+    end
+
     test "point the text part's URLs to their redirect" do
       text = send_tracked.text_part.decoded
 

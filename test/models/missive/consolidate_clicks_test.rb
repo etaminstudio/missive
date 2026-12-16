@@ -63,6 +63,21 @@ module Missive
       assert_empty ConsolidateClicks.due
     end
 
+    test "count a click recorded on a link while it was being consolidated, then delete it" do
+      ConsolidateClicks.call(@message)
+      # A click on the link loaded just before its consolidation
+      @link.clicks.create!(dispatch: @dispatch, clicked_at: Time.current)
+      @link.clicks.create!(dispatch: nil, clicked_at: Time.current, crawler: true)
+
+      assert_equal [@message], ConsolidateClicks.due.to_a
+      ConsolidateClicks.call(@message)
+
+      @link.reload
+      assert_equal [3, 1, 2], [@link.clicks_count, @link.clickers_count, @link.automated_clicks_count]
+      assert_equal 0, Click.count
+      assert_empty ConsolidateClicks.due
+    end
+
     test "consolidate the messages due from the job" do
       ConsolidateClicksJob.perform_now
 
