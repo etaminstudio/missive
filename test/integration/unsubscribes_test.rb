@@ -108,6 +108,37 @@ module Missive
       assert_not dispatch.reload.suppressed?
     end
 
+    test "count nothing on another message when the dispatch in the link is already suppressed" do
+      dispatch = sent_dispatch
+      dispatch.suppress!(reason: :spam_complaint)
+      latest = sent_dispatch(sent_at: 1.hour.ago)
+
+      post unsubscribe_path(@token, dispatch.message_id)
+
+      assert_equal "spam_complaint", dispatch.reload.suppression_reason
+      assert_not latest.reload.suppressed?
+    end
+
+    test "count the unsubscribe on a sent dispatch, not on one still queued" do
+      sent = sent_dispatch
+      queued = sent_dispatch(sent_at: nil)
+
+      post unsubscribe_path(@token)
+
+      assert sent.reload.suppressed?
+      assert_not queued.reload.suppressed?
+    end
+
+    test "keep forgery protection on an app's other actions" do
+      ActionController::Base.allow_forgery_protection = true
+
+      post "/resubscribe"
+
+      assert_response :unprocessable_content
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
     test "let an app render the confirm page from its own controller" do
       get "/unsubscribe/#{@token}"
 

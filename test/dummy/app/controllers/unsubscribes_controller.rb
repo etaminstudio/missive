@@ -2,6 +2,11 @@
 class UnsubscribesController < ApplicationController
   include Missive::Unsubscribing
 
+  # An action of the app's own, still protected from forgery
+  def resubscribe
+    head :ok
+  end
+
   private
 
   def render_unsubscribe_page(subscription, form_url)

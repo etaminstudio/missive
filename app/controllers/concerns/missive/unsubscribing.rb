@@ -11,7 +11,7 @@ module Missive
     included do
       # One-click unsubscribes (RFC 8058) come straight from mail clients,
       # without a CSRF token
-      skip_forgery_protection
+      skip_forgery_protection only: :create
 
       before_action :set_unsubscribe_subscription, only: %i[show create]
     end
@@ -56,13 +56,17 @@ module Missive
       params[:message_id].presence if params[:message_id].is_a?(String)
     end
 
-    # The dispatch of the message in the link, or else the latest dispatch of
-    # the list to this subscriber
+    # The dispatch of the message in the link, unless already suppressed; for
+    # a link without a message, or one the subscriber never received, the
+    # latest dispatch of the list to this subscriber
     def unsubscribed_dispatch
-      dispatches = Dispatch.not_suppressed.joins(:message)
+      dispatches = Dispatch.joins(:message)
         .where(subscriber_id: @subscription.subscriber_id, message: {list_id: @subscription.list_id})
+        .where.not(sent_at: nil)
+      linked = dispatches.find_by(message_id: unsubscribe_message_id) if unsubscribe_message_id
+      return (linked unless linked.suppressed?) if linked
 
-      dispatches.find_by(message_id: unsubscribe_message_id) || dispatches.order(sent_at: :desc).first
+      dispatches.not_suppressed.order(sent_at: :desc).first
     end
 
     # A destroyed subscription makes its tokens invalid
