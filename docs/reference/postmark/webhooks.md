@@ -29,7 +29,7 @@ Records are matched as follows:
 - the [dispatch](/reference/models/dispatch) by `MessageID` (`postmark_message_id`). Bulk sends return no message ID per recipient, so a dispatch without one is found as the subscriber's latest sent dispatch without a message ID, in the payload's `MessageStream`. That dispatch then gets the event's `MessageID`. A payload without a `MessageID` matches no dispatch
 - the [subscription](/reference/models/subscription) by the dispatch's list and the subscriber
 
-For `Delivery` and `Open`, the subscriber and the dispatch must exist, and the dispatch must belong to that subscriber. For `SubscriptionChange`, only the subscriber is required.
+For `Delivery` and `Open`, the subscriber and the dispatch must exist, and the dispatch must belong to that subscriber. Events about a dispatch of the [preview list](/reference/models/list#default-and-preview-lists) are ignored, so that tests don't count in the stats. For `SubscriptionChange`, only the subscriber is required.
 
 ## Responses
 

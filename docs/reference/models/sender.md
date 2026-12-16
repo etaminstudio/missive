@@ -25,6 +25,8 @@ All three `has_many` use `dependent: :restrict_with_exception`: a sender with li
 
 - `email` presence
 
+`email` and `reply_to_email` are stripped and downcased.
+
 ## Creating from a User
 
 See [`init_sender`](/reference/concerns/user#init-sender).

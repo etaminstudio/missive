@@ -49,6 +49,8 @@ user.init_subscriber(attributes = {}) # => Missive::Subscriber
 
 Finds the subscriber with the user's email, or initializes a new one, associates it to the user, assigns `attributes` and saves it.
 
+It raises `ActiveRecord::RecordInvalid` when Postmark would refuse the user's email (see the [subscriber's validations](/reference/models/subscriber#validations)).
+
 ## Renaming associations: `.with`
 
 Each concern accepts a hash mapping the keys above to custom association names. Unconfigured keys keep their default name.

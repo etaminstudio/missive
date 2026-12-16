@@ -19,6 +19,16 @@ The `suppression_reason` enum matches [Postmark's suppression reasons](https://p
 | `spam_complaint` | `SpamComplaint` |
 | `manual_suppression` | `ManualSuppression` (e.g. the recipient used an unsubscribe link) |
 
+[Subscriber](/reference/models/subscriber) adds `invalid_email`, for an address Postmark refuses.
+
+To add reasons to a model, define `SUPPRESSION_REASONS` before including the concern, starting with the default ones (the enum is stored as an integer, so keep their order):
+
+```rb
+SUPPRESSION_REASONS = [*Missive::Suppressible::REASONS, :invalid_email].freeze
+
+include Missive::Suppressible
+```
+
 ## Scopes
 
 - `suppressed`: records with a `suppressed_at`

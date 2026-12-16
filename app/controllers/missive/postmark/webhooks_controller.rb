@@ -64,8 +64,14 @@ module Missive
       @dispatch
     end
 
+    # Events about a send to the preview list are ignored, so that tests don't
+    # count in the stats. set_dispatch still records their message ID, so
+    # that their next events don't fall back to another dispatch.
     def set_dispatch!
-      set_dispatch or raise ActiveRecord::RecordNotFound.new("Couldn't find Missive::Dispatch", Dispatch.name)
+      dispatch = set_dispatch
+      raise ActiveRecord::RecordNotFound.new("Couldn't find Missive::Dispatch", Dispatch.name) if dispatch.nil? || dispatch.list.preview_list?
+
+      dispatch
     end
 
     def dispatch_without_message_id

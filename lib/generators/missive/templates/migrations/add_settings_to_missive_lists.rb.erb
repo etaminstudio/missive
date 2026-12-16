@@ -1,0 +1,23 @@
+class AddSettingsToMissiveLists < <%= migration_class_name %>
+  def change
+    # List names are now unique: lists sharing a name must be renamed
+    # beforehand
+    reversible do |direction|
+      direction.up do
+        duplicates = select_values("SELECT name FROM missive_lists GROUP BY name HAVING count(*) > 1")
+        raise "Rename the Missive lists that share a name, then migrate again: #{duplicates.join(", ")}" if duplicates.any?
+      end
+    end
+
+    change_table :missive_lists do |t|
+      t.string :description
+      t.integer :visibility, default: 1, null: false
+      t.boolean :default_list, default: false, null: false
+      t.boolean :preview_list, default: false, null: false
+
+      t.index :name, unique: true
+      t.index :default_list, unique: true, where: "default_list = true"
+      t.index :preview_list, unique: true, where: "preview_list = true"
+    end
+  end
+end

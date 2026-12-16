@@ -1,0 +1,21 @@
+class AddUniqueEmailIndexToMissiveSubscribers < <%= migration_class_name %>
+  # Emails are now compared case-insensitively: existing ones are stripped
+  # and downcased first. Subscribers whose emails only differ by case or
+  # spaces must be merged beforehand.
+  def up
+    duplicates = select_values(<<~SQL)
+      SELECT lower(trim(email)) FROM missive_subscribers
+      GROUP BY lower(trim(email)) HAVING count(*) > 1
+    SQL
+    if duplicates.any?
+      raise "Merge the Missive subscribers whose emails only differ by case or spaces, then migrate again: #{duplicates.join(", ")}"
+    end
+
+    execute "UPDATE missive_subscribers SET email = lower(trim(email))"
+    add_index :missive_subscribers, "lower(email)", unique: true, name: "index_missive_subscribers_on_lower_email"
+  end
+
+  def down
+    remove_index :missive_subscribers, name: "index_missive_subscribers_on_lower_email"
+  end
+end
